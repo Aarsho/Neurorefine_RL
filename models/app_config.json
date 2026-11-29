@@ -1,0 +1,88 @@
+{
+  "img_size": [
+    256,
+    256
+  ],
+  "unet_threshold": 0.5,
+  "horizon": 5,
+  "min_area": 20,
+  "obs_dim": 34,
+  "obs_clip": [
+    -5.0,
+    5.0
+  ],
+  "initial_prev_action": 0,
+  "action_names": [
+    "stop",
+    "dilate",
+    "erode",
+    "open",
+    "close",
+    "fill_holes",
+    "remove_small",
+    "keep_largest",
+    "grow_uncertain",
+    "prune_low_conf"
+  ],
+  "algo": "A2C",
+  "policy": "MlpPolicy",
+  "net_arch": [
+    128,
+    128
+  ],
+  "seed": 42,
+  "timesteps": 60000,
+  "reward_scale": 10.0,
+  "best_classical_pipeline": "close+fill",
+  "classical_actions": [
+    4,
+    5
+  ],
+  "heldout_test_results": [
+    {
+      "method": "Baseline U-Net (prob > 0.5)",
+      "n_tumor_slices": 196,
+      "dice_tumor": 0.5404082308814582,
+      "iou_tumor": 0.461447595811673,
+      "hd95_tumor": 16.24621342842046,
+      "n_empty_slices": 337,
+      "false_pos_rate_empty": 0.06824925816023739
+    },
+    {
+      "method": "Classical (close+fill)",
+      "n_tumor_slices": 196,
+      "dice_tumor": 0.5414954311378873,
+      "iou_tumor": 0.4632320207423085,
+      "hd95_tumor": 16.3226149775096,
+      "n_empty_slices": 337,
+      "false_pos_rate_empty": 0.06824925816023739
+    },
+    {
+      "method": "RL A2C + features (final)",
+      "n_tumor_slices": 196,
+      "dice_tumor": 0.5456464351744346,
+      "iou_tumor": 0.4597091969173168,
+      "hd95_tumor": 15.904774713878815,
+      "n_empty_slices": 337,
+      "false_pos_rate_empty": 0.06824925816023739
+    },
+    {
+      "method": "Greedy oracle (upper bound)",
+      "n_tumor_slices": 196,
+      "dice_tumor": 0.5814076245413167,
+      "iou_tumor": 0.5066185513971129,
+      "hd95_tumor": 12.133334318349466,
+      "n_empty_slices": 337,
+      "false_pos_rate_empty": 0.05934718100890208
+    }
+  ],
+  "heldout_test_patient_summary": {
+    "n_patients": 17,
+    "patients_improved": 8,
+    "patients_hurt": 6,
+    "mean_per_patient_gain": 0.0038515434597542085,
+    "wilcoxon_p": 0.7764250047999479,
+    "stop_first_rate": 0.0,
+    "mean_steps": 5.0
+  }
+}

@@ -3,9 +3,10 @@ title: NeuroRefine AI
 emoji: 🧠
 colorFrom: blue
 colorTo: indigo
-sdk: docker
-app_port: 7860
-startup_duration_timeout: 1h
+sdk: gradio
+sdk_version: 6.31.0
+app_file: gradio_app.py
+python_version: 3.12
 ---
 
 # NeuroRefine AI
@@ -20,13 +21,15 @@ Educational and research use only. This software is not validated for clinical d
 
 ## Deployment
 
-The app is configured as a Hugging Face Docker Space. Its Dockerfile installs CPU-only PyTorch, TensorFlow CPU, and the pinned Python dependencies; the container serves Streamlit on port 7860. The model files are included under `models/`, and the compact demo data is in `samples/demo_samples.npz`.
+The Space uses the Gradio entry point `gradio_app.py`. It loads the included U-Net and A2C model files from `models/` and the compact demo archive from `samples/demo_samples.npz`.
 
-For local Docker preview:
+Hugging Face free personal accounts can host Gradio apps on ZeroGPU when the account is eligible. This app runs its included models on CPU; ZeroGPU is used as the free Space tier.
+
+For local Streamlit preview:
 
 ```sh
-docker build -t neurorefine-ai .
-docker run --rm -p 7860:7860 neurorefine-ai
+pip install -r requirements.txt
+streamlit run app.py
 ```
 
 ## Project details

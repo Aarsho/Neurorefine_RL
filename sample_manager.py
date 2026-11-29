@@ -84,7 +84,7 @@ def load_matched_probability_map(
     if ext == ".npy":
         prob = np.load(io.BytesIO(file_bytes), allow_pickle=False)
     elif ext == ".npz":
-        with np.load(io.BytesIO(file_bytes), allow_pickle=True) as z:
+        with np.load(io.BytesIO(file_bytes), allow_pickle=False) as z:
             if "prob" not in z.files:
                 raise ValueError("Uploaded .npz probability file must contain a 'prob' array.")
             if "img" in z.files:

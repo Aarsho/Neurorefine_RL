@@ -219,7 +219,7 @@ def load_mri_from_bytes(file_bytes: bytes, filename: str) -> tuple[np.ndarray, d
         return rgb_256, meta
 
     if ext == ".npz":
-        with np.load(io.BytesIO(file_bytes), allow_pickle=True) as z:
+        with np.load(io.BytesIO(file_bytes), allow_pickle=False) as z:
             key = "img" if "img" in z.files else z.files[0]
             arr = z[key]
             if arr.ndim == 4:
@@ -250,7 +250,7 @@ def load_mask_from_bytes(file_bytes: bytes, filename: str) -> np.ndarray:
     if ext == ".npy":
         msk = np.load(io.BytesIO(file_bytes), allow_pickle=False)
     elif ext == ".npz":
-        with np.load(io.BytesIO(file_bytes), allow_pickle=True) as z:
+        with np.load(io.BytesIO(file_bytes), allow_pickle=False) as z:
             key = "gt" if "gt" in z.files else ("mask" if "mask" in z.files else z.files[0])
             msk = z[key]
             if msk.ndim == 3:

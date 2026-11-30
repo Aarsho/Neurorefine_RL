@@ -96,8 +96,16 @@ def _build_unet_architecture(input_size: tuple[int, int, int] = (256, 256, 3)):
 
 
 def _get_custom_objects() -> dict[str, Any]:
-    """Exact custom loss/metrics from the U-Net notebook Cell 16."""
+    """Custom loss/metrics and compatibility aliases for the saved U-Net model."""
     import tensorflow as tf
+
+    class Conv2DTransposeCompat(tf.keras.layers.Conv2DTranspose):
+        """Ignore the default groups=1 field emitted by newer Keras serializers."""
+
+        def __init__(self, *args, groups=1, **kwargs):
+            if groups not in (None, 1):
+                raise ValueError("This saved U-Net only supports groups=1 for Conv2DTranspose.")
+            super().__init__(*args, **kwargs)
 
     def dice_coef(y_true, y_pred, smooth=1.0):
         y_true_f = tf.reshape(tf.cast(y_true, tf.float32), [-1])
@@ -119,6 +127,7 @@ def _get_custom_objects() -> dict[str, Any]:
         "dice_coef": dice_coef,
         "dice_loss": dice_loss,
         "iou_coef": iou_coef,
+        "Conv2DTranspose": Conv2DTransposeCompat,
     }
 
 

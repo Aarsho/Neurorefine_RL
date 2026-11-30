@@ -150,6 +150,28 @@ def load_rl_agent(model_path: str | Path | None = None):
             "numpy._core.numeric", importlib.import_module("numpy.core.numeric")
         )
 
+    # NumPy 2 pickles Generator objects by passing a BitGenerator class to
+    # __generator_ctor. NumPy 1.26's pickle helper only accepts a name string.
+    import numpy.random._pickle as numpy_pickle
+
+    def compatible_bit_generator_ctor(bit_generator="MT19937"):
+        if isinstance(bit_generator, np.random.BitGenerator):
+            return bit_generator
+        if isinstance(bit_generator, type) and issubclass(bit_generator, np.random.BitGenerator):
+            return bit_generator()
+        return numpy_pickle.__bit_generator_ctor_original(bit_generator)
+
+    def compatible_generator_ctor(bit_generator_name="MT19937", bit_generator_ctor=None):
+        if isinstance(bit_generator_name, np.random.BitGenerator):
+            return np.random.Generator(bit_generator_name)
+        ctor = bit_generator_ctor or compatible_bit_generator_ctor
+        return np.random.Generator(ctor(bit_generator_name))
+
+    if not hasattr(numpy_pickle, "__bit_generator_ctor_original"):
+        numpy_pickle.__bit_generator_ctor_original = numpy_pickle.__bit_generator_ctor
+    numpy_pickle.__bit_generator_ctor = compatible_bit_generator_ctor
+    numpy_pickle.__generator_ctor = compatible_generator_ctor
+
     from stable_baselines3 import A2C
 
     path = Path(model_path) if model_path else DEFAULT_A2C_PATH

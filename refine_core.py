@@ -135,6 +135,21 @@ def rl_obs(f: np.ndarray) -> np.ndarray:
 
 def load_rl_agent(model_path: str | Path | None = None):
     """Load the trained Stable-Baselines3 A2C agent on CPU."""
+    # The saved agent was serialized with NumPy 2, while TensorFlow 2.16
+    # currently requires NumPy <2. Alias NumPy 1.x's equivalent module path
+    # so pickle can resolve references such as ``numpy._core.numeric``.
+    import importlib
+    import sys
+
+    try:
+        importlib.import_module("numpy._core.numeric")
+    except ModuleNotFoundError:
+        numpy_core = importlib.import_module("numpy.core")
+        sys.modules.setdefault("numpy._core", numpy_core)
+        sys.modules.setdefault(
+            "numpy._core.numeric", importlib.import_module("numpy.core.numeric")
+        )
+
     from stable_baselines3 import A2C
 
     path = Path(model_path) if model_path else DEFAULT_A2C_PATH

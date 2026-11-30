@@ -11,7 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent
 MODELS_DIR = Path(os.environ.get("NEUROREFINE_MODELS_DIR", BASE_DIR / "models"))
 SAMPLES_DIR = Path(os.environ.get("NEUROREFINE_SAMPLES_DIR", BASE_DIR / "samples"))
 
-DEFAULT_UNET_PATH = MODELS_DIR / "unet_final.keras"
+DEFAULT_UNET_PATH = MODELS_DIR / "unet_final.h5"
 DEFAULT_A2C_PATH = MODELS_DIR / "a2c_features.zip"
 DEFAULT_CONFIG_PATH = MODELS_DIR / "app_config.json"
 

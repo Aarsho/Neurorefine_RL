@@ -25,7 +25,7 @@ neurorefine_ai/
 ├── requirements.txt        # Pinned compatible dependencies (Python 3.10–3.12 / HF Spaces)
 ├── .streamlit/config.toml  # Dark theme & upload configuration
 ├── models/
-│   ├── unet_final.keras
+│   ├── unet_final.h5
 │   ├── a2c_features.zip
 │   └── app_config.json
 └── samples/
@@ -74,7 +74,7 @@ drive.mount('/content/drive')
 
 # Upload neurorefine_ai/*.py and .streamlit/ to /content/neurorefine_ai, then point to Drive:
 import os, subprocess, time
-os.environ['NEUROREFINE_MODELS_DIR'] = '/content/drive/MyDrive/brain_rl/rl_outputs/models'  # place unet_final.keras here too
+os.environ['NEUROREFINE_MODELS_DIR'] = '/content/drive/MyDrive/brain_rl/rl_outputs/models'  # place unet_final.h5 here too
 os.environ['NEUROREFINE_SAMPLES_DIR'] = '/content/drive/MyDrive/brain_rl'
 
 # Optional: validate exact parity first
@@ -93,15 +93,15 @@ time.sleep(5)
 Hugging Face Spaces provides a persistent public URL on a free **CPU Basic (2 vCPU, 16 GB RAM, 50 GB disk)** Space without requiring viewers to install Python or keep a Colab session alive.
 
 ### Important Size & Storage Notes
-- Full `unet_final.keras` (~370 MB) includes Adamax optimizer states. Before uploading to a Space (and to keep Git/LFS fast), export an inference-only copy in Colab (identical weights and predictions):
+- Full `unet_final.h5` (~370 MB) includes Adamax optimizer states. Before uploading to a Space (and to keep Git/LFS fast), export an inference-only copy in Colab (identical weights and predictions):
   ```python
   import tensorflow as tf
-  m = tf.keras.models.load_model('unet_final.keras', compile=False)
+  m = tf.keras.models.load_model('unet_final.h5', compile=False)
   m.save('unet_final_infer.keras', include_optimizer=False)  # ~120 MB
   ```
-  Rename/upload it as `models/unet_final.keras`.
+  Rename/upload it as `models/unet_final.h5`.
 - For `samples/`, export a lightweight 10-slice `samples/demo_samples.npz` (< 3 MB) instead of uploading the full 533-slice `test_preds.npz` if you want faster Space startup.
-- Use **Git LFS** (or `huggingface_hub` `upload_folder` directly from Colab) for files > 10 MB (`unet_final.keras`, `a2c_features.zip`).
+- Use **Git LFS** (or `huggingface_hub` `upload_folder` directly from Colab) for files > 10 MB (`unet_final.h5`, `a2c_features.zip`).
 - Add the Hugging Face Spaces YAML header to the Space's `README.md`:
   ```yaml
   ---

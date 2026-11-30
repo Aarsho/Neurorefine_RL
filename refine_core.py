@@ -172,12 +172,36 @@ def load_rl_agent(model_path: str | Path | None = None):
     numpy_pickle.__bit_generator_ctor = compatible_bit_generator_ctor
     numpy_pickle.__generator_ctor = compatible_generator_ctor
 
+    from gymnasium import spaces
     from stable_baselines3 import A2C
+    from stable_baselines3.common import base_class
+
+    # This legacy checkpoint lacks spaces in its metadata. Restore the known
+    # NeuroRefine spaces while SB3 reads it so the saved policy can be loaded.
+    original_loader = base_class.load_from_zip_file
+
+    def load_checkpoint_with_spaces(*args, **kwargs):
+        data, params, pytorch_variables = original_loader(*args, **kwargs)
+        if data is not None:
+            data.setdefault(
+                "observation_space",
+                spaces.Box(
+                    low=np.full(OBS_DIM, OBS_CLIP[0], dtype=np.float32),
+                    high=np.full(OBS_DIM, OBS_CLIP[1], dtype=np.float32),
+                    dtype=np.float32,
+                ),
+            )
+            data.setdefault("action_space", spaces.Discrete(N_ACTIONS))
+        return data, params, pytorch_variables
 
     path = Path(model_path) if model_path else DEFAULT_A2C_PATH
     if not path.exists():
         raise FileNotFoundError(f"A2C model archive not found: {path}")
-    return A2C.load(str(path), device="cpu")
+    base_class.load_from_zip_file = load_checkpoint_with_spaces
+    try:
+        return A2C.load(str(path), device="cpu")
+    finally:
+        base_class.load_from_zip_file = original_loader
 
 
 @dataclass
